@@ -1,118 +1,130 @@
-# Day 17 Submission
+# Day 17 Submission — Version B (BTVN)
 **Student:** Hà Huy Hoàng
 **Date:** 24/04/2026
-**Product idea:** AI IELTS Writing Coach — ứng dụng AI cung cấp feedback theo 4 tiêu chí IELTS cho bài Task 2 trong 60 giây, giúp sinh viên Việt Nam cải thiện band score mà không cần gia sư.
+**Product idea:** ShopBot AI — chatbot tự động trả lời tin nhắn khách hàng trên Zalo/Facebook Messenger cho chủ shop nhỏ Việt Nam, giúp giảm tỷ lệ mất đơn do phản hồi chậm trong giờ cao điểm.
 
 ---
 
 ## 1. MVP Boundary Sheet
 
 **Riskiest Assumption:**
-> Sinh viên sẽ đọc và thay đổi cách viết dựa trên AI feedback — không chỉ submit để nhìn điểm rồi đóng app.
+> Chủ shop sẵn sàng để AI tự động trả lời khách hàng mà không xem lại từng tin nhắn — vì nếu AI trả lời sai thông tin tồn kho hoặc giá, uy tín shop bị ảnh hưởng ngay lập tức với khách hàng thật.
 
 **In-Scope** (tối đa 3):
-- [x] Submit bài Task 2 → nhận feedback theo 4 tiêu chí IELTS (Task Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy) kèm ví dụ trích dẫn trực tiếp từ bài trong vòng 60 giây — **tại sao không thể cắt:** Nếu bỏ criterion breakdown và trích dẫn trực tiếp, feedback trở thành "score tổng" — không khác Grammarly, không test được giả định cốt lõi rằng sinh viên học được gì cụ thể để thay đổi bài tiếp theo.
-- [x] Lịch sử bài nộp 30 ngày kèm band score ước tính từng tiêu chí dưới dạng line chart đơn giản — **tại sao không thể cắt:** Không có feature này thì không đo được Hypothesis 2 (D30 retention), và sinh viên không có visual anchor để thấy tiến độ — habit loop bị đứt sau bài thứ 2-3.
+- [x] Auto-reply cho 3 loại câu hỏi lặp lại nhất: tồn kho ("Còn hàng không?"), giá ("Giá bao nhiêu?"), thông tin giao hàng ("Ship về [tỉnh] được không?") trên Zalo và Facebook Messenger — **tại sao không thể cắt:** Nếu bỏ auto-reply, sản phẩm trở thành notification tool thông thường — không giải quyết vấn đề mất đơn do phản hồi chậm, không test được core assumption về trust với AI messaging.
+- [x] Dashboard tóm tắt hàng ngày: số tin AI đã xử lý tự động vs. số tin cần chủ shop can thiệp, kèm danh sách "hội thoại bị bỏ lỡ" (AI không đủ tự tin, đang chờ shop reply) — **tại sao không thể cắt:** Không có dashboard, chủ shop không có visibility về AI đang làm gì — trust không được xây dựng và không đo được Hypothesis 2. Đây là điều kiện kỹ thuật tối thiểu để vòng lặp "AI xử lý → shop thấy kết quả → shop tin tưởng thêm" hoạt động.
 
 **Out-of-Scope:**
-- Luyện IELTS Speaking — lý do bỏ: cần real-time voice processing, tăng technical complexity gấp 3x, không test được giả định cốt lõi
-- Flashcard từ vựng tích hợp — lý do bỏ: add-on tốt nhưng không thiết yếu để test feedback loop
-- Model essay gợi ý cho từng đề — lý do bỏ: rủi ro cao (sinh viên copy thay vì học), không cần thiết cho core hypothesis
-- Mock test IELTS đầy đủ 4 kỹ năng — lý do bỏ: quá lớn cho MVP, sai focus của giai đoạn này
+- Tích hợp Shopee/TikTok Shop — lý do bỏ: platform khác hoàn toàn, không test được core hypothesis về trust với messaging auto-reply; đây là tính năng mọi người trong team đang rất muốn làm
+- AI upsell và cross-sell tự động — lý do bỏ: cần product catalog phức tạp và recommendation logic, rủi ro AI suggest sai sản phẩm gây mất khách; không cần thiết để test core hypothesis
+- Quản lý đơn hàng end-to-end (order tracking, cập nhật trạng thái giao hàng) — lý do bỏ: ngoài scope messaging assistant, cần backend tích hợp riêng với đơn vị vận chuyển
+- Voice message processing (tin nhắn âm thanh) — lý do bỏ: real-time audio transcription phức tạp gấp nhiều lần text, không cần cho core hypothesis về auto-reply văn bản
 
 **Non-Goals:**
-- Thay thế hoàn toàn gia sư IELTS — sản phẩm là coach hỗ trợ, không phải replacement
-- Cam kết tương quan 1:1 với band score IELTS chính thức
-- Chấm bài IELTS Task 1 (Academic/General Training) trong giai đoạn này
+- Tự động chốt đơn và xử lý thanh toán — rủi ro tài chính trực tiếp, bắt buộc human confirm trong toàn bộ giai đoạn MVP
+- Thay thế chủ shop trong hội thoại với khách VIP, khách khiếu nại, hoặc đơn hàng giá trị cao
+- Hỗ trợ ngôn ngữ ngoài tiếng Việt — target user và khách hàng của họ 100% tiếng Việt trong giai đoạn này
 
 ---
 
 ## 2. PRD Skeleton
 
 ### Problem Statement
-> Sinh viên đại học Việt Nam chuẩn bị IELTS viết 2-3 bài Task 2 mỗi tuần nhưng không nhận được feedback cụ thể — vì gia sư cá nhân quá đắt (300–500k VND/buổi) và các công cụ như Grammarly chỉ sửa ngữ pháp bề mặt — khiến họ lặp lại cùng một lỗi trong nhiều tháng và band score không cải thiện.
+> Chủ shop nhỏ Việt Nam kinh doanh qua Zalo/Facebook Messenger đang mất 3–4 đơn hàng mỗi tuần vì không thể phản hồi kịp trong giờ cao điểm 19:00–23:00 — mỗi tin nhắn không được trả lời trong 10 phút có xác suất 60% chuyển sang shop đối thủ phản hồi nhanh hơn, tương đương 600k–1.2 triệu VND doanh thu bị mất mỗi tháng với một shop trung bình.
 
 ### Target User
-> **Nguyễn Thị Lan**, 21 tuổi, sinh viên năm 3 đại học Kinh tế TP.HCM. Cần đạt IELTS 6.5 để tốt nghiệp và xin việc trong 8 tháng tới. Budget học: 200–300k VND/tháng. Đang tự ôn qua YouTube và sách Cambridge IELTS. Viết bài đều đặn nhưng không biết mình đang sai ở đâu vì không có người feedback. Dùng smartphone là chính, thỉnh thoảng dùng laptop.
+> **Nguyễn Thị Mai**, 32 tuổi, chủ shop thời trang nữ TP.HCM. Bán hàng qua Zalo (kênh chính, ~70% doanh thu) và Facebook Page (~30%). Nhận 80–120 tin nhắn/ngày, cao điểm 19:00–23:00 khi đang bận chăm con và nấu ăn. Không có nhân viên CSKH. Dùng smartphone là chính. Không biết code nhưng thành thạo Zalo/Facebook ở mức business user. Mất khoảng 3 giờ/ngày chỉ để reply tin nhắn — phần lớn là các câu hỏi lặp đi lặp lại.
 
 ### User Stories
 
 **Story 1:**
-> As a university student preparing for IELTS, I want to receive feedback on my Task 2 essay broken down by the 4 official IELTS Writing criteria with direct quotes from my text within 60 seconds of submission, so that I can identify exactly which skill is holding my band score back and practice it deliberately in my next essay.
+> As a solo shop owner managing 100+ daily messages on Zalo and Facebook, I want the AI to automatically answer "in stock?", "price?", and "do you ship to [province]?" questions within 30 seconds even when I am occupied with family, so that customers receive an immediate response and I stop losing 3–4 sales per week to faster-responding competitors during the 7PM–11PM peak window.
 
 **Story 2:**
-> As a student who has been using the app for 2 weeks, I want to see a chart of my estimated band score per criterion across my last 10 essays, so that I can confirm I am actually improving and decide whether to shift my study focus — without needing to re-read every old feedback manually.
+> As a shop owner who has been using ShopBot for 1 week, I want to see a daily summary showing exactly how many messages AI handled fully, how many were flagged for my review, and which conversations are still waiting for my reply, so that I can judge whether the AI is trustworthy enough to leave running overnight without checking it manually.
 
 ### AI-Specific
 
 **Model Selection:**
-- Model: Claude Haiku 4.5 (primary) / Claude Sonnet 4.6 (escalation)
-- Lý do chọn: IELTS Task 2 feedback cần structured output nhất quán theo 4 tiêu chí với latency thấp. Haiku đủ capable cho task này với latency < 10 giây và cost ~$0.003/essay — phù hợp với pricing model 99k VND/tháng (50 bài). Escalate lên Sonnet khi bài có độ phức tạp cao hoặc Haiku confidence thấp.
-- Trade-offs chấp nhận: Haiku đôi khi thiếu depth trong feedback Lexical Resource so với Sonnet — chấp nhận vì cost savings giúp giữ giá thấp cho sinh viên.
-- Trade-offs không chấp nhận: Score inconsistency — nếu cùng một bài nộp 2 lần cho điểm khác nhau > 0.5 band, user mất tin tưởng hoàn toàn. Bắt buộc dùng `temperature = 0` và strict structured output schema với field `estimated_band` (float, 1 decimal) per criterion.
+- Model: Claude Haiku 4.5 (primary) / Claude Haiku 4.5 with tighter system prompt (fallback nếu Sonnet cost tăng)
+- Lý do chọn: Câu hỏi lặp lại từ khách mua hàng Việt Nam ngắn, context đơn giản (< 50 tokens input thực tế sau khi chuẩn hóa). Haiku đủ capable cho task intent classification + catalog lookup + reply generation với latency < 2 giây và cost ~$0.001/conversation. Không cần model lớn hơn vì không có multi-step reasoning.
+- Trade-offs chấp nhận: Haiku đôi khi miss nuance trong câu hỏi ghép nhiều ý ("Còn size L màu đỏ không, giá bao nhiêu, ship Đà Nẵng được không?") — chấp nhận vì là edge case, fallback sang "nhờ chủ shop trả lời" theo đúng Fallback UX Layer 1.
+- Trade-offs không chấp nhận: Hallucination về tồn kho, giá, hoặc thông tin giao hàng. AI chỉ được trả lời từ product catalog chủ shop đã nhập — không được generate thêm thông tin sản phẩm không có trong catalog. Đây là hard constraint vì sai thông tin = mất trust ngay lập tức.
 
 **Data Requirements:**
-- Nguồn: (1) Seed corpus: 500 sample essays có band score từ Cambridge IELTS 9–18 (licensed) và British Council public samples; (2) Runtime data: student submissions (ẩn danh, opt-in)
-- Owner: Product team sở hữu seed corpus; student owns their own submissions và có quyền export/delete bất cứ lúc nào
-- Update frequency: Seed corpus cập nhật hàng quý khi có Cambridge IELTS bộ mới; prompt engineering review hàng tháng
-- Rủi ro về data quality: AI score có thể drift nếu prompt thay đổi giữa các version — cần versioning prompt và A/B test trước mỗi deploy
-- Quality control: Hàng tháng chạy "golden set" gồm 20 essays có human-graded band score (từ Cambridge IELTS Band Descriptors) qua prompt hiện tại. Nếu mean absolute deviation > 0.5 band trên bất kỳ criterion nào → đóng băng deploy mới và trigger prompt review trước khi tiếp tục.
+- Nguồn: (1) Product catalog: chủ shop nhập thủ công qua form đơn giản (tên sản phẩm, giá, tồn kho từng size/màu, tỉnh thành giao được); (2) Conversation history: ẩn danh, opt-in consent, để cải thiện intent classification — không dùng cho training LLM, chỉ dùng để fine-tune intent classifier
+- Owner: Chủ shop sở hữu toàn bộ data sản phẩm và hội thoại của shop mình — có quyền export CSV và delete bất cứ lúc nào; ShopBot không được bán data này cho bên thứ ba
+- Update frequency: Product catalog update real-time khi shop nhập qua form; intent classifier fine-tune hàng tháng sau khi tích lũy đủ 10,000 conversations mới
+- Rủi ro data quality: Chủ shop không update tồn kho kịp thời → AI trả lời "còn hàng" khi thực tế đã hết — đây là rủi ro nghiêm trọng nhất cho trust. Đây không phải lỗi AI mà là lỗi data freshness.
+- Quality control: Hàng tuần chạy "golden set" gồm 20 conversations đã được chủ shop xác nhận "AI trả lời đúng" và 10 conversations AI sai (từ human review queue). Nếu precision trên golden set giảm > 5% so với tuần trước → đóng băng deploy mới và trigger review trước khi tiếp tục.
 
 **Fallback UX:**
-- **Layer 0 — Expectation Management (baseline, luôn hiển thị):** Tất cả màn hình feedback đều có disclaimer cố định: *"Band score AI ước tính ±0.5 band — không tương đương điểm thi chính thức IELTS."* Giúp set đúng kỳ vọng từ giây đầu tiên, không phụ thuộc vào confidence score.
+- **Layer 0 — Expectation Management (baseline, luôn hiển thị):** Mọi tin nhắn auto-reply đều được gắn tag nhỏ ở cuối: *"🤖 Trả lời tự động — Chủ shop sẽ xác nhận đơn hàng."* Hiển thị cho khách hàng thấy ngay từ tin nhắn đầu tiên. Giải quyết rủi ro "khách không biết đang chat với AI và mất tin tưởng vào shop" — rủi ro này tồn tại độc lập với việc AI đúng hay sai.
+
 - **Layer 1 — Human-in-the-loop (triggered):**
-  - Trigger: Khi AI phát hiện bất kỳ điều kiện sau: (1) essay dưới 120 từ, (2) ngôn ngữ không phải tiếng Anh chiếm > 20% nội dung, (3) nội dung trùng > 70% với known sample essays trong database, (4) `confidence_per_criterion` của bất kỳ tiêu chí nào < 0.70 trong structured output
-  - Hành động: Hiển thị banner *"Bài viết này đang được xem xét thêm bởi team. Bạn sẽ nhận feedback chi tiết trong vòng 24 giờ."* — đồng thời push bài vào human review queue qua Slack webhook
-  - User options: (a) Chờ feedback từ human reviewer; (b) Chỉnh sửa và nộp lại bài ngay lập tức; (c) Xem lại feedback các bài cũ trong lịch sử trong lúc chờ
+  - Trigger: Khi AI phát hiện bất kỳ điều kiện sau trong structured output: (1) `intent_confidence < 0.75` trên bất kỳ intent nào, (2) intent classifier trả về label `complaint` hoặc `return_request`, (3) Thông tin khách hỏi không có trong product catalog (field `catalog_match = false`), (4) Khách đề cập > 3 sản phẩm riêng biệt trong cùng 1 tin nhắn
+  - Hành động: AI gửi tin nhắn đến khách *"Chờ mình 1 chút, chủ shop sẽ trả lời bạn ngay nhé! 🙏"* → đồng thời push notification tới chủ shop qua Zalo kèm nội dung tin nhắn gốc và lý do AI không tự xử lý
+  - User (chủ shop) options: (a) Reply thủ công ngay; (b) Chọn quick reply từ template gợi ý dựa trên context; (c) Đánh dấu "để sau" nếu đang bận — AI sẽ gửi reminder sau 15 phút
 
 ### Success Metrics
-- Primary metric: % user nộp bài viết thứ 5 trong vòng 30 ngày kể từ ngày activated (habit formation proxy)
-- Ngưỡng thành công: ≥ 35% users đạt milestone bài thứ 5 trong D30
-- Timeframe đo lường: Đo cohort D30 sau 6 tuần từ ngày launch, cần tối thiểu 100 activated users; thêm interim metric tuần 2: tỷ lệ session tự nguyện (no-notification) trong D14 ≥ 50%
+- Primary metric: Auto-resolution rate — % hội thoại AI xử lý hoàn toàn, không cần chủ shop can thiệp
+- Ngưỡng thành công: ≥ 60% auto-resolution rate trong rolling 7 ngày đầu hoạt động
+- Secondary metric: Precision — % AI-handled conversations không bị chủ shop phải correct lại sau khi xem dashboard (đo trust quality, không chỉ quantity)
+- Timeframe đo lường: Đo sau 2 tuần activation, cohort đầu tiên gồm 30 shops; interim check sau D7
 
 ### Dependencies & Constraints
-- Anthropic API (Claude Haiku 4.5 / Sonnet 4.6) — cần rate limit đủ cho burst traffic 19:00–23:00, dự kiến 500 essay/giờ peak; set budget alert $150/tháng và test fallback với Haiku-only nếu Sonnet cost tăng đột ngột
-- Cambridge IELTS content licensing — cần license để dùng sample essays làm few-shot examples trong prompt; nếu licensing không thành: fallback sang British Council public materials + student-submitted essays với consent
-- Mobile-first constraint: 70% user dùng smartphone — phải optimize text input trên mobile keyboard, tối thiểu 250 từ có thể nhập thoải mái
-- Budget constraint: Bootstrap, không có external funding — infrastructure cost phải < $200/tháng ở 1,000 active users
+- Zalo Official Account API — cần partner approval, dự kiến 4–6 tuần; **rủi ro thực**: Zalo lịch sử restrict API với account mới và có thể thay đổi chính sách mà không báo trước; **fallback**: launch với Facebook Messenger API trước (approval ~1 tuần), add Zalo sau khi có partner status
+- Anthropic API Claude Haiku 4.5 — cần rate limit đủ cho burst traffic 19:00–23:00, dự kiến 200 conversations/giờ peak ở scale 100 shops; set budget alert $120/tháng
+- Product catalog storage — Airtable free tier đủ cho giai đoạn MVP (1,000 records/base); nâng lên Supabase khi > 50 shops
+- Budget constraint: Bootstrap, không có external funding — infrastructure cost phải < $150/tháng ở 100 active shops; test fallback với Haiku-only nếu cost tăng đột ngột
 
 ---
 
 ## 3. Hypothesis Table
 
-### Hypothesis 1 (cho tính năng In-Scope #1: Real-time criterion feedback)
-> "Chúng tôi tin rằng việc cung cấp feedback IELTS chia theo 4 tiêu chí cụ thể kèm ví dụ trích dẫn trực tiếp từ bài của sinh viên sẽ giúp sinh viên ôn IELTS giảm tỷ lệ lặp lại cùng loại lỗi, đo bằng sub-criterion improvement rate (tỷ lệ tiêu chí có điểm tăng từ bài 1 → bài 5) đạt ≥ 60% ở ít nhất 60% users trong cohort đầu tiên trong vòng 6 tuần kể từ ngày activation."
+### Hypothesis 1 (cho tính năng In-Scope #1: Auto-reply)
+> "Chúng tôi tin rằng auto-reply tức thời cho 3 loại câu hỏi lặp lại nhất sẽ giúp chủ shop nhỏ Việt Nam không còn mất đơn trong giờ cao điểm.
+> Chúng tôi sẽ biết mình đúng khi thấy auto-resolution rate ≥ 60% và ≥ 70% shops trong cohort đầu xác nhận 'không còn bỏ lỡ đơn buổi tối' trong survey cuối tuần 2, trong vòng 4 tuần kể từ ngày launch."
 
-Riskiest assumption: Sinh viên thực sự đọc và apply feedback vào bài viết tiếp theo — không chỉ nhìn điểm rồi tắt app
-Cách test cheapest: Recruit 15 sinh viên, cho dùng thử 2 tuần. Sau bài thứ 3, interview 5 người: *"Bạn có thể nói một thứ cụ thể bạn đã cố gắng thay đổi trong bài gần nhất so với bài trước không?"* — nếu < 3/5 trả lời được cụ thể, assumption sai, cần rethink feedback UX trước khi build tiếp.
-Measurement window: Tính từ bài #1 của mỗi user, so sánh criterion scores bài 1 → bài 5 (không cần bài liên tiếp, tính trong window 30 ngày).
+Riskiest assumption: Chủ shop tin tưởng AI đủ để giữ auto-reply bật ngay cả sau lần đầu AI trả lời sai — không tắt tính năng vì sợ mất khách
+Cách test cheapest: Concierge MVP 3 ngày — người thật đóng giả AI để reply tin nhắn cho 5 chủ shop thử nghiệm (không code gì). Đo: có shop nào "tắt AI" sau 1–2 lần trả lời sai không? Trust level survey cuối ngày 3: "Bạn có tiếp tục để AI reply thay bạn không?" — nếu < 3/5 trả lời "Có", trust assumption sai, cần redesign fallback UX trước khi build tiếp.
+Measurement window: Tính từ ngày activation của mỗi shop, rolling 7-day auto-resolution rate, đo vào D7 và D14.
 
-### Hypothesis 2 (cho tính năng In-Scope #2: Progress tracking)
-> "Chúng tôi tin rằng việc hiển thị biểu đồ tiến độ band score theo từng tiêu chí sẽ giúp sinh viên duy trì lịch luyện viết đều đặn (ít nhất 2 bài/tuần) trong suốt 30 ngày đầu, đo bằng D30 retention của nhóm có progress chart ≥ 40% so với ≤ 25% ở nhóm không có feature này trong A/B test với tối thiểu 60 users mỗi nhóm."
+### Hypothesis 2 (cho tính năng In-Scope #2: Dashboard)
+> "Chúng tôi tin rằng dashboard tóm tắt hàng ngày sẽ xây dựng trust và giúp chủ shop tiếp tục dùng ShopBot trong 30 ngày.
+> Chúng tôi sẽ biết mình đúng khi thấy D30 retention ≥ 40% (shop vẫn kết nối và AI vẫn đang active) trong cohort đầu tiên, trong A/B test giữa nhóm có dashboard và nhóm không có dashboard."
 
-Riskiest assumption: Progress tracking tạo động lực thực sự — không phải chỉ là tính năng "trông hay" nhưng không ảnh hưởng hành vi
-Cách test cheapest: Landing page A/B test — variant A: "Nhận feedback ngay" vs variant B: "Nhận feedback + theo dõi tiến độ band score". Đo waitlist conversion rate. Nếu variant B không cao hơn ≥ 20%, feature này không đủ compelling để ở trong MVP. **Lưu ý cold start:** Cần ít nhất 120 users total cho A/B test in-product, dự kiến đạt sau 6–8 tuần launch — landing page conversion test là interim proxy trong giai đoạn này.
+Riskiest assumption: Dashboard là lý do chủ shop giữ lại — không phải họ ở lại đơn giản vì auto-reply feature hoạt động tốt
+Cách test cheapest: Landing page A/B test — variant A: "Tự động trả lời khách" vs variant B: "Tự động trả lời khách + thấy ngay AI đang làm gì mỗi ngày". Đo waitlist signup rate. Nếu variant B không cao hơn ≥ 15%, dashboard không đủ compelling để ở trong MVP.
+**Lưu ý cold start:** A/B test in-product cần tối thiểu 60 shops (30/nhóm) để có signal — ở giai đoạn bootstrap 30 shops đầu, sample quá nhỏ. Landing page conversion test là interim proxy trong giai đoạn đầu; A/B test in-product chạy ở cohort tháng 2 khi có đủ shops.
 
 ---
 
 ## 4. PMF Scorecard
 
 **Aha Moment:**
-> Khoảnh khắc sinh viên submit bài thứ 3, nhìn vào biểu đồ và thấy Lexical Resource tăng từ 5.0 → 5.5, kèm AI note: *"Bài này bạn đã dùng đúng 4 academic collocations mới (evidently, in contrast, significantly, attributed to) — đây là cải thiện rõ ràng so với 2 bài trước."* — Họ screenshot và gửi cho bạn bè cùng ôn.
+> Chủ shop thức dậy buổi sáng, mở app, thấy thông báo: *"Tối qua AI đã xử lý 23 tin nhắn — 0 tin cần bạn can thiệp. 3 khách hỏi đơn hàng đã được chuyển cho bạn."* → Họ chụp màn hình và gửi vào group các chủ shop quen biết.
+>
+> **Hành vi cụ thể đo Aha Moment:** Lần đầu tiên chủ shop mở dashboard sau ngủ dậy mà không phải vào vì lo lắng (session không có notification trước đó) — event `dashboard_viewed` từ 6:00–9:00 sáng mà không có `missed_conversation_alert` trong 8 giờ trước.
 
 **Actionable Metric:**
-> **"5th Essay Rate"** — tỷ lệ user nộp bài viết thứ 5 trong vòng 30 ngày kể từ ngày activated
-> Cách đo: event tracking `essay_submitted` với điều kiện `user_essay_count = 5` trong time window `activation_date + 30 days`, chỉ tính users không nhận push notification trong 48h trước đó (organic return). Secondary metric: tỷ lệ session tự nguyện (no-notification) trong D14.
+> **"7-day auto-resolution rate"** — tỷ lệ hội thoại được AI xử lý hoàn toàn trong rolling 7 ngày liên tiếp, không cần chủ shop can thiệp
+> Cách đo: event `conversation_resolved_by_ai` / `total_conversations` per shop per day, tính rolling 7-day average; loại trừ conversations do chủ shop tự initiate và conversations đến ngoài giờ hoạt động shop đã setup
+>
+> **Secondary metric — Precision:** % AI-handled conversations không bị chủ shop đánh dấu "AI sai" hoặc phải send correction message sau
+> Cách đo: tracking `shop_corrected_ai_reply` event / `ai_resolved_conversations` per week; target ≥ 90%
 
 **PMF Method:**
-> **Primary — Retention Curve:** weekly cohort retention sau D7, D14, D30. Ngưỡng thành công: D30 retention > 30% (B2C learning app benchmark; Duolingo đạt ~40% ở mature cohorts).
+> **Primary — Retention Curve:** D7, D14, D30 shop retention (vẫn kết nối và AI vẫn đang active, không phải chỉ tài khoản còn tồn tại)
+> Ngưỡng thành công: D30 retention > 40% (B2B SaaS handbook benchmark > 30%; dùng 40% vì switching cost thực: chủ shop đã nhập toàn bộ product catalog, việc rời đi có nghĩa là mất công setup lại)
 >
-> **Secondary — Sean Ellis Test:** Sau D30, survey users *"Bạn sẽ cảm thấy thế nào nếu không còn dùng được AI IELTS Coach nữa?"* Ngưỡng: ≥ 35% trả lời "Very disappointed" (dùng 35% thay vì 40% standard vì B2C student context có switching cost thấp hơn). Chạy lần đầu ở cohort tháng 2, sau khi có ≥ 50 active users D30.
+> **Secondary — Sean Ellis Test:** Sau D30 của cohort đầu (khi đủ ≥ 40 active shops), survey: *"Bạn sẽ cảm thấy thế nào nếu không còn dùng được ShopBot nữa?"*
+> Ngưỡng: ≥ 40% trả lời "Rất thất vọng" (Very disappointed)
 
 **Vanity Metrics tôi sẽ không dùng:**
-- Tổng số bài essay đã được chấm (bị inflate bởi 1 user spam nộp nhiều lần)
-- Tổng lượt đăng ký (không phản ánh ai thực sự dùng sản phẩm)
-- Average AI feedback rating (users thường rate 5 sao hoặc 1 sao — ít signal thực sự)
+- Tổng số tin nhắn AI đã xử lý (inflate bởi 1–2 shops có volume rất cao, không phản ánh giá trị thực với majority of users)
+- Tổng số shops đăng ký (không phản ánh ai thực sự dùng và tin tưởng sản phẩm)
+- App rating (ít signal thực với B2B tool — chủ shop không có thói quen rate tool business)
 
 ---
 
@@ -120,28 +132,28 @@ Cách test cheapest: Landing page A/B test — variant A: "Nhận feedback ngay"
 
 **Điểm AI chỉ ra:**
 
-1. **[SCOPE CREEP] Progress tracking trong In-Scope là nice-to-have** — Action: **Partial** — Lý do: AI đúng rằng core hypothesis là về feedback quality, không phải tracking. Tuy nhiên progress chart là điều kiện kỹ thuật để đo Hypothesis 2 (D30 retention). Giữ lại nhưng thu nhỏ: chỉ cần line chart đơn giản, bỏ filter/export.
+1. **[SCOPE CREEP] Dashboard trong In-Scope là nice-to-have** — Action: **Partial** — Lý do: AI đúng rằng core hypothesis là trust với auto-reply, không phải tracking. Tuy nhiên dashboard không chỉ là "nice-to-have" — đây là điều kiện kỹ thuật để đo Hypothesis 2 và để chủ shop xây dựng trust theo thời gian. Giữ lại nhưng thu nhỏ: chỉ cần 3 số tổng + danh sách conversations chờ xử lý, bỏ filter/export/analytics phức tạp.
 
-2. **[AI FALLBACK HOLE] Trigger "AI confidence thấp" chưa được định nghĩa bằng số cụ thể** — Action: **Accept** — Lý do: Đúng hoàn toàn. Đã update: dùng `confidence_per_criterion: [0.0–1.0]` trong structured output schema, trigger human review khi bất kỳ tiêu chí nào < 0.70.
+2. **[AI FALLBACK HOLE] Không có gì notify khách hàng rằng họ đang chat với AI — nếu AI sai, khách mất tin tưởng cả shop** — Action: **Accept** — Lý do: Đúng hoàn toàn và đây là điểm quan trọng nhất. Rủi ro không chỉ là "khi AI sai" mà là "khách không biết đang nói chuyện với AI và mất tin tưởng vào shop". Đã thêm Layer 0 Expectation Management — tag "🤖 Trả lời tự động" trên mọi auto-reply. Đây là thay đổi lớn nhất giữa Version A và Version B.
 
-3. **[VANITY METRIC TRAP] "5th Essay Rate" có thể bị inflate bởi push notification** — Action: **Partial** — Lý do: Valid. Đã bổ sung điều kiện "organic return" (không nhận notification trong 48h trước). Thêm metric phụ: tỷ lệ session tự nguyện (no-notification) trong D14.
+3. **[VANITY METRIC TRAP] Auto-resolution rate có thể inflate nếu AI chỉ handle câu hỏi dễ và skip câu khó** — Action: **Accept** — Lý do: Valid. Một AI luôn escalate tất cả về human sẽ có auto-resolution rate = 0% nhưng precision = 100%. Đã thêm Secondary metric "Precision" (% AI-handled không bị shop correct sau) để đo chất lượng song song với khối lượng.
 
-4. **[HYPOTHESIS WEAKNESS] Error repeat rate trong Hypothesis 1 khó đo tự động một cách đáng tin cậy** — Action: **Accept** — Lý do: "Error pattern matching" cần NLP tagger riêng — quá phức tạp cho MVP. Đã thay bằng sub-criterion improvement rate đo trực tiếp từ AI scoring output mỗi bài.
+4. **[HYPOTHESIS WEAKNESS] Hypothesis 2 cần 60 shops cho A/B test — ở giai đoạn bootstrap 30 shops đầu, không đủ sample** — Action: **Accept** — Lý do: Đúng, và đây là blind spot thực. Đã thêm landing page A/B test làm interim proxy (đo conversion rate có/không có dashboard messaging) và ghi rõ cold start gap trong Hypothesis 2 — A/B test in-product sẽ chạy ở cohort tháng 2.
 
-5. **[COLD START GAP] Hypothesis 2 cần 120 users cho A/B test — ở giai đoạn bootstrap, có thể mất 2–3 tháng để có đủ sample** — Action: **Accept** — Lý do: Đúng, và đây là rủi ro thực. Đã thêm landing page A/B test (conversion rate giữa variant có/không có progress chart messaging) làm interim proxy trước khi đủ user in-product. Ghi rõ measurement window trong Hypothesis 2.
+5. **[DEPENDENCY GAP] Zalo OA API risk không có fallback rõ ràng** — Action: **Accept** — Lý do: Zalo lịch sử restrict third-party, và đây là platform risk thực sự ảnh hưởng đến toàn bộ go-to-market. Đã thêm explicit fallback: launch với Facebook Messenger API trước (approval ~1 tuần), bổ sung Zalo sau khi có partner status. Thứ tự này không ảnh hưởng core hypothesis — Facebook Messenger cũng là kênh chủ shop dùng.
 
-6. **[DEPENDENCY GAP] Không đề cập đến rủi ro Anthropic API pricing thay đổi ảnh hưởng unit economics** — Action: **Accept** — Lý do: Pricing stability là constraint thực sự ở giai đoạn bootstrap. Đã thêm vào Dependencies: set budget alert $150/tháng và test fallback với Haiku-only để có model pricing không phụ thuộc vào Sonnet availability.
+6. **[DATA GAP] Không có kế hoạch kiểm tra AI quality theo thời gian — prompt drift có thể làm precision giảm dần mà không phát hiện kịp** — Action: **Accept** — Lý do: Đây là vấn đề hệ thống, không phải edge case. Toàn bộ trust framework phụ thuộc vào AI precision ổn định. Đã thêm weekly golden set spot-check vào Data Requirements: 20 conversations "đúng" + 10 conversations "sai" từ human review queue; nếu precision drop > 5% → đóng băng deploy mới.
 
 **Thay đổi lớn nhất giữa Version A và Version B:**
-> Ba thay đổi cốt lõi: (1) Fallback UX từ single-layer (Human-in-the-loop triggered) lên dual-layer — thêm Expectation Management baseline luôn chạy, vì rủi ro ở sản phẩm này không chỉ là "khi AI sai" mà là "user không biết AI có thể sai"; (2) Data Requirements bổ sung Quality Control plan cụ thể với golden set và threshold — vì toàn bộ measurement framework phụ thuộc vào AI scoring nhất quán; (3) Hypothesis 2 bổ sung cold start gap và interim proxy — vì đây là thực tế bootstrap mà Version A bỏ qua.
+> Ba thay đổi cốt lõi: (1) Fallback UX từ single-layer (Human-in-the-loop triggered) lên dual-layer — thêm Layer 0 Expectation Management luôn chạy, vì rủi ro lớn nhất ở ShopBot là "khách không biết đang chat với AI" chứ không chỉ là "AI trả lời sai"; (2) Data Requirements bổ sung Quality Control plan với weekly golden set — vì toàn bộ trust và measurement framework đều phụ thuộc vào AI precision không bị drift; (3) Hypothesis 2 bổ sung cold start gap và interim landing page test — vì đây là thực tế bootstrap mà Version A bỏ qua khi thiết kế A/B test không khả thi ở quy mô 30 shops.
 
 ---
 
 ## 6. Self-assessment
 
 Mắt xích nào trong [MVP Boundary → PRD → Hypothesis → PMF] bạn đang yếu nhất?
-> **Hypothesis** — Cả 2 hypothesis đều phụ thuộc vào AI scoring đủ nhất quán để làm baseline so sánh giữa các bài. Nếu score bài 1 và bài 5 của cùng 1 sinh viên chênh lệch vì prompt drift chứ không phải vì sinh viên giỏi lên, toàn bộ measurement framework sẽ sai. Version B đã thêm golden set monthly check nhưng vẫn chưa có kế hoạch validate AI scoring so với human examiner trước launch. Đây là điểm mù lớn nhất còn tồn tại.
+> **Dependencies** — Toàn bộ sản phẩm phụ thuộc vào Zalo OA API, nhưng hiện chưa biết cụ thể giới hạn nào của Zalo API sẽ ảnh hưởng đến auto-reply flow. Version B đã thêm Facebook Messenger làm fallback, nhưng chưa verify rằng Facebook Messenger API cho phép gửi tin nhắn tự động theo hướng dùng mình đang thiết kế (không phải broadcast, mà là reactive reply). Đây là điểm mù lớn nhất còn tồn tại trước khi build.
 
 Open questions bạn muốn giải đáp tiếp:
-1. Làm thế nào để validate rằng AI IELTS scoring đủ nhất quán so với human examiner trước khi launch — mà không cần thuê 10 IELTS examiner chấm lại toàn bộ test set? (Hypothesis: dùng 20-essay golden set từ Cambridge IELTS published band descriptors, đo mean absolute deviation — nhưng chưa biết threshold nào là "acceptable" trước khi đưa cho user thật.)
-2. Mô hình pricing nào có activation rate cao hơn với sinh viên Việt Nam: subscription (99k/tháng cho 50 bài) hay pay-per-essay (3k/bài)? Pay-per-essay loại bỏ rào cản đăng ký nhưng có thể giảm commitment — cần A/B test sớm trước khi optimize habit loop.
+1. Facebook Messenger API Platform Policy có cho phép auto-reply trong cửa sổ 24h khi khách chủ động nhắn không, và giới hạn nào áp dụng với business account của SME Việt Nam — cần verify trực tiếp trước khi commit tech stack?
+2. Pricing model nào align tốt hơn với value chủ shop nhận được: subscription flat fee (199k/tháng, không giới hạn tin) hay tiền theo số tin nhắn AI xử lý thành công (1k VND/conversation handled) — model nào tạo incentive align tốt hơn giữa ShopBot và chủ shop?
